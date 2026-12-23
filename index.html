@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b3d2e">
+<title>اختبار تجريبي - وزارة الداخلية</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, "Noto Sans Arabic", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: linear-gradient(135deg, #0b3d2e, #145a32);
+  background-attachment: fixed;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #222;
+  padding: env(safe-area-inset-top, 12px) env(safe-area-inset-right, 12px) env(safe-area-inset-bottom, 12px) env(safe-area-inset-left, 12px);
+}
+#app {
+  width: 100%;
+  max-width: 900px;
+  padding: 16px;
+  margin: auto;
+}
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  width: 100%;
+  overflow-wrap: break-word;
+}
+h1, h2 {
+  text-align: center;
+  color: #0b3d2e;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+h1 { font-size: clamp(22px, 3.5vw, 30px); }
+h2 { font-size: clamp(19px, 3vw, 25px); }
+
+.logo-wrap { text-align: center; margin-bottom: 20px; }
+.logo-wrap img {
+  width: 110px;
+  max-width: 30vw;
+  height: auto;
+  display: inline-block;
+  border-radius: 8px;
+}
+
+.lang-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 28px;
+}
+.btn {
+  background: #145a32;
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, transform .1s;
+  min-height: 48px;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.btn:hover { background: #1e7e45; }
+.btn:active { transform: scale(0.98); }
+.btn.secondary { background: #7f8c8d; }
+.btn.danger { background: #c0392b; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.field { margin-bottom: 18px; }
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: bold;
+  color: #0b3d2e;
+  font-size: 15px;
+}
+.field input, .field select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: #fff;
+  color: #222;
+  min-height: 46px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: #145a32;
+  box-shadow: 0 0 0 3px rgba(20, 90, 50, 0.15);
+}
+
+.exam-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  font-weight: bold;
+  color: #0b3d2e;
+  font-size: 16px;
+}
+.timer {
+  background: #c0392b;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.timer.warning { background: #e67e22; }
+.progress {
+  height: 8px;
+  background: #eee;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.progress > div {
+  height: 100%;
+  background: #145a32;
+  transition: width .3s ease;
+}
+.question {
+  font-size: clamp(17px, 2.5vw, 20px);
+  font-weight: bold;
+  margin-bottom: 20px;
+  line-height: 1.65;
+}
+.options { display: grid; gap: 12px; }
+.option {
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.option:hover { border-color: #145a32; background: #f3f9f5; }
+.option.selected { border-color: #145a32; background: #d5f5e3; font-weight: 600; }
+.option.locked { pointer-events: none; }
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.result-emoji {
+  font-size: clamp(90px, 18vw, 150px);
+  text-align: center;
+  margin: 10px 0 20px;
+  line-height: 1;
+  animation: pop 0.6s ease-out;
+}
+@keyframes pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  60%  { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.result-score {
+  font-size: clamp(32px, 6vw, 42px);
+  text-align: center;
+  color: #0b3d2e;
+  margin: 16px 0;
+  font-weight: bold;
+}
+.result-status {
+  text-align: center;
+  font-size: clamp(18px, 3vw, 22px);
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.pass { color: #27ae60; }
+.fail { color: #c0392b; }
+.badge {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.badge.pass { background: #d5f5e3; color: #27ae60; }
+.badge.fail { background: #fadbd8; color: #c0392b; }
+.badge.pending { background: #fef9e7; color: #b7950b; }
+
+.review-item {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.review-item .q { font-weight: bold; margin-bottom: 8px; font-size: 15px; }
+.review-item .a { font-size: 14px; margin: 4px 0; }
+.review-item .a.correct { color: #27ae60; font-weight: 600; }
+.review-item .a.wrong { color: #c0392b; }
+
+@media (max-width: 1024px) {
+  #app { max-width: 760px; padding: 14px; }
+  .card { padding: 26px; }
+}
+
+@media (max-width: 600px) {
+  body { align-items: flex-start; padding-top: max(12px, env(safe-area-inset-top)); }
+  #app { padding: 8px; }
+  .card { padding: 20px 16px; border-radius: 14px; }
+  .logo-wrap { margin-bottom: 14px; }
+  .logo-wrap img { width: 88px; }
+  .lang-buttons { flex-direction: column; gap: 12px; margin-top: 20px; }
+  .lang-buttons .btn { width: 100%; }
+  .exam-header { font-size: 15px; }
+  .timer { font-size: 16px; padding: 6px 12px; }
+  .option { padding: 12px 14px; font-size: 15px; }
+  .nav { flex-direction: column-reverse; }
+  .nav .btn { width: 100%; text-align: center; }
+  .result-status { flex-direction: column; gap: 6px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ الأسئلة العربية ============ */
+window.QUESTIONS_AR = [
+  { q: "السرقة في المحل المسكون أو المعد للسكن", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "تقديم عطية إلى رئيس دائرة كي يوافق على تعيين شخص قد لا تتوافر فيه جميع شروط التعيين ووافق رئيس الدائرة على ذلك يعتبر من جريمة", o: ["الاختلاس","السرقة","خيانة الأمانة","الرشوة"], c: 3 },
+  { q: "المادة (406 عقوبات) تتكلم عن", o: ["الضرب المفضي إلى الموت","القتل المقترن بالظروف المشددة","الحريق والمفرقعات","التهديد"], c: 1 },
+  { q: "المادة (456 عقوبات) تتكلم عن جريمة", o: ["الاختلاس","السرقة","الاحتيال","الرشوة"], c: 0 },
+  { q: "ارتكاب جريمة السرقة بواسطة التسور", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "السرقة الواقعة خلال فترة الحرب", o: ["ظرف مشدد للعقوبة","ظرف مخفف","سبب من أسباب الإباحة","لا تؤثر على العقوبة"], c: 0 },
+  { q: "المادة (298 عقوبات) تتكلم عن جريمة", o: ["استعمال المحررات المزورة","الرشوة","الضرب","القتل العمد"], c: 0 },
+  { q: "القتل باستخدام مادة سامة", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "استعمال مفاتيح مصطنعة في السرقة", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "تعتبر السرقة في محل معد للعبادة", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "من شغل دابة الركوب أو حمل أو نقل بما لا طاقة لها على احتماله، أو شغلها وهي غير صالحة للشغل لمرض أو جرح أو عاهة", o: ["يعتبر جريمة","مانع من موانع العقوبة","مانع من موانع المسؤولية الجزائية","سبب من أسباب الإباحة"], c: 0 },
+  { q: "قتل الأب من قبل ابنه أو ابنته", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 1 },
+  { q: "الخطأ في شخصية المجنى عليه في جريمة القتل العمد", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 2 },
+  { q: "المادة (405 عقوبات) تتكلم عن جريمة", o: ["القتل الخطأ","السرقة","الاحتيال","القتل العمد"], c: 3 },
+  { q: "إذا كانت الأموال المسروقة مملوكة للدولة تعتبر", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "من صاد أو أتلف الأسماك بطريقة من طرق الإبادة الجماعية كالمتفرجات والمواد الكيميائية والوسائل الكهربائية وغيرها يعتبر في قانون العقوبات العراقي", o: ["جريمة","مانع من موانع العقوبة","مانع من موانع المسؤولية","سبب من أسباب الإباحة"], c: 0 },
+  { q: "السرقة في المطارات", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "ارتكاب جريمة السرقة في الليل", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "ارتكاب جريمة خيانة الأمانة من قبل مسؤول عن إدارة مؤسسة خيرية على أموال المؤسسة المعهودة إليه", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "القتل مع سبق الإصرار أو الترصد", o: ["ظرف مشدد للعقوبة","ظرف مخفف","لا تؤثر على العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "المواد من (456 إلى 458 عقوبات) تتكلم عن جريمة", o: ["القتل الخطأ","السرقة","الاحتيال","القتل العمد"], c: 0 },
+  { q: "يعتبر من جريمة .................... أن يثبت المحقق خلافاً للحقيقة بأن المتهم اعترف أمامه بالتهمة المنسوبة إليه", o: ["التزوير","السرقة","خيانة الأمانة","الرشوة"], c: 0 },
+  { q: "القتل مقابل أجر", o: ["ظرف مخفف","مانع من موانع العقوبة","ظرف مشدد للعقوبة","سبب من أسباب الإباحة"], c: 2 },
+  { q: "بموجب المادة (411 عقوبات) فإن وقوع جريمة القتل الخطأ نتيجة خطأ مهني جسيم تعتبر", o: ["ظرف مخفف للعقوبة","مانع من موانع العقوبة","ظرف مشدد للعقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "حصول الموظف على توظيف أحد أبنائه أو أقاربه مقابل قيامه بأمر من أمور وظيفته أو إخلال بواجبات وظيفته لصالح الراشي يعتبر", o: ["الاختلاس","السرقة","خيانة الأمانة","الرشوة"], c: 3 },
+  { q: "يعتبر من جريمة .................... قيام المترجم بناءً على طلب شخص معين بترجمة عقد من اللغة الأجنبية إلى الكوردية أو بالعكس فيغير بعض البيانات الواردة فيه عن قصد وسوء نية", o: ["الاختلاس","التزوير","خيانة الأمانة","الرشوة"], c: 1 },
+  { q: "قبول ضابط الشرطة مبلغ من المال من أجل أن يقوم بالتحري وجمع الأدلة عن جريمة وقعت يعتبر من جريمة", o: ["الرشوة","التزوير","خيانة الأمانة","الاختلاس"], c: 0 },
+  { q: "إذا أدى تزييف العملة إلى هبوط في سعر العملة الوطنية أو سندات الدولة يعتبر", o: ["ظرف مخفف","مانع من موانع العقوبة","ظرف مشدد للعقوبة","سبب من أسباب الإباحة"], c: 2 },
+  { q: "الشخص الذي يجمع موظف أو مكلف بخدمة عامة وصاحب مصلحة ويساعد على إتمام الصفقة يعتبر", o: ["راشي","مرتني","الوسيط (الراشي) في جريمة الرشوة","ليس أحداً منهم"], c: 2 },
+  { q: "الموظف الذي يقوم بإفشاء المعلومات التي يطلع عليها بحكم وظيفته إلى صاحب المصلحة لقاء عطية يعتبر فعله هذا من جريمة", o: ["التزوير","السرقة","الاحتيال","الرشوة"], c: 3 },
+  { q: "بموجب المادة (284 عقوبات) من قبض بحسن نية عملة معدنية أو ورقية نقدية مغشوشة أو مزيفة أو مزورة ثم تعامل بها بعد أن تبينت له حقيقتها يعتبر فعله هذا", o: ["ظرف مخفف","مانع من موانع العقوبة","جريمة","سبب من أسباب الإباحة"], c: 2 },
+  { q: "اتفاق شخص مع آخر على أن يستأجر منه داراً وقدم إليه عقداً ليوقع عليه فأمضاه ثم يتضح أنه عقد بيع تلك الدار يعتبر فعله هذا من جريمة", o: ["الاحتيال","السرقة","التزوير","الرشوة"], c: 2 },
+  { q: "تشترط في جريمة اختلاس أموال الدولة أن يكون الفاعل", o: ["شخص أجنبي","أن لا يكون موظفاً","موظفاً أو مكلفاً بخدمة عامة","ليس أحداً منهم"], c: 2 },
+  { q: "إذا كلف أحد أفراد الشرطة رسمياً بحراسة مخزن حكومي فيه مواد فقام بأخذ بعض هذه المواد لنفسه يعتبر فعله هذا من جريمة", o: ["الرشوة","التزوير","خيانة الأمانة","الاختلاس"], c: 3 },
+  { q: "تدوين الموظف في دفاتر الحكومة أسماء أشخاص وهميين أو حقيقيين لم يقوموا بأي عمل من الأشغال المتعلقة بوظيفته واستولى على أجورهم لنفسه أو أعطاها لهم مع احتسابها على الحكومة يعتبر فعله هذا من جريمة", o: ["الرشوة","التزوير","خيانة الأمانة","الاختلاس"], c: 3 },
+  { q: "ارتكاب جريمة تزييف العملة من قبل عصبة يزيد عدد أفرادها على ثلاثة أشخاص يعتبر", o: ["ظرف مخفف للعقوبة","مانع من موانع العقوبة","ظرف مشدد للعقوبة","سبب من أسباب الإباحة"], c: 2 },
+  { q: "تعتبر الاتجار بأعمال الوظيفة أو الخدمة", o: ["جريمة رشوة","مانع من موانع العقوبة","ظرف مخفف","سبب من أسباب الإباحة"], c: 0 },
+  { q: "بموجب المادة (411 عقوبات) فإن وقوع جريمة القتل الخطأ تحت تأثير مسكر أو مخدر تناول عمداً يعتبر", o: ["ظرف مخفف للعقوبة","مانع من موانع العقوبة","ظرف مشدد للعقوبة","سبب من أسباب الإباحة"], c: 2 },
+  { q: "بموجب المادة (414 عقوبات) يعتبر .................... لجريمة الضرب والجرح وقوع الفعل من عصبة مكونة من ثلاثة أشخاص فأكثر اتفقوا على الاعتداء", o: ["ظرف مشدد للعقوبة","ظرف مخفف للعقوبة","مانع من موانع العقوبة","سبب من أسباب الإباحة"], c: 0 },
+  { q: "إذا انتفع موظف أو مكلف بخدمة عامة مباشرة أو بالواسطة من الأشغال أو المقاولات أو التعهدات التي له شأن في إعدادها أو إحالتها أو تنفيذها أو الإشراف عليها يعتبر فعله هذا من جريمة", o: ["الرشوة","التزوير","الاختلاس","خيانة الأمانة"], c: 0 },
+  { q: "إذا قام موظف أو مكلف بخدمة عامة بالعمل أو الامتناع عن العمل من أعمال الوظيفة دون وجود اتفاق مسبق مع صاحب الحاجة وبعد ذلك طلب أو قبل مكافأة ما مقابل قيامه بذلك العمل أو الامتناع عنه يعتبر فعله هذا من جريمة", o: ["الرشوة","الاختلاس","التزوير","خيانة الأمانة"], c: 0 },
+  { q: "العقوبات التبعية في قانون العقوبات العراقي هي", o: ["المصادرة","الحرمان من بعض الحقوق والمزايا ومراقبة الشرطة","نشر الحكم","ليس أحد منهم"], c: 1 },
+  { q: "إذا وقع القتل العمد على الموظف أو المكلف بخدمة عامة أثناء تأدية وظيفته أو خدمته أو بسبب ذلك فإن العقوبة تكون", o: ["السجن المؤبد أو المؤقت","الإعدام","الإعدام أو السجن المؤبد","ليس أحد منهم"], c: 2 },
+  { q: "مدة عقوبة السجن المؤقت في قانون العقوبات العراقي هي", o: ["من 5 سنوات إلى 15 سنة","من 5 سنوات إلى 10 سنوات","أكثر من 5 سنوات إلى 15 سنة","ليس أحد منهم"], c: 2 },
+  { q: "عقوبة الغرامة هي", o: ["عقوبة أصلية","عقوبة تبعية","عقوبة تكميلية","ليس أحد منهم"], c: 0 },
+  { q: "وفقاً للمادة (31 ق.ع فقرة أ) إذا كانت عقوبة الجريمة التامة هي السجن المؤبد، فإن عقوبة الشروع فيها تكون", o: ["السجن المؤبد","الإعدام","الإعدام أو السجن المؤبد","السجن لمدة لا تزيد على 15 سنة"], c: 3 },
+  { q: "تقسم الجرائم من حيث جسامتها إلى", o: ["الجنايات والجنح","الجنايات والمخالفات","الجنايات والجنح والمخالفات","ليس أحد منهم"], c: 2 },
+  { q: "أهداف العقوبة هي", o: ["تحقيق العدالة والمنع العام","تحقيق العدالة والمنع العام والمنع الخاص","تحقيق العدالة والمنع الخاص","ليس أحد منهم"], c: 1 },
+  { q: "مدة عقوبة السجن المؤبد في قانون العقوبات العراقي هي", o: ["40 سنة","20 سنة","10 سنة","ليس أحد منهم"], c: 1 },
+  { q: "يعتبر حق الدفاع الشرعي في قانون العقوبات العراقي", o: ["ليس أحد منهم","مانع من موانع العقوبة","مانع من موانع المسؤولية الجزائية","سبب من أسباب الإباحة"], c: 3 },
+  { q: "هناك ثلاثة أنواع من العقوبات في قانون العقوبات العراقي وهي", o: ["العقوبات الأصلية والتبعية والتكميلية","الحرمان من بعض الحقوق والمزايا ومراقبة الشرطة","الجنايات والجنح والمخالفات","ليس أحد منهم"], c: 0 },
+  { q: "عقوبة الإعدام هي", o: ["عقوبة أصلية","عقوبة تبعية","عقوبة تكميلية","ليس أحد منهم"], c: 0 }
+];
+
+/* ============ الأسئلة الكوردية ============ */
+window.QUESTIONS_KU = [
+  { q: "دزین لە شوێنی نیشتەجێ بوون یان ئامادەکراو بۆ نیشتەجێ بوون", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەری سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "پێشکەشکردنی دیاری بۆ سەرۆکی فەرمانگەیەک بۆ ئەوەی کەسێک دابمەزرێنێت کە مەرجەکانی دامەزراندنی تێدا نەبێت ئەژمارەکرێت بە تاوانی", o: ["تاوانی بردن مانی دەوڵەت","دزی","ناپاکی لە ڕاسپاردە","بەرتیل"], c: 3 },
+  { q: "ماددەی (406 ی.س) باسی تاوانی", o: ["لێدانێک ببێتە هۆی مردن","تاوانی کوشتنی لێکێدراو بە بارودخی توندکردنی سزا","سووتاندن وەقێندراوەکان","هەرەشەکردن دەکات"], c: 1 },
+  { q: "ماددەی (456 ی.س) باسی تاوانی", o: ["بردن مانی دەوڵەت دەکات","دزی","فێلێبازی","بەرتیل"], c: 0 },
+  { q: "روودانی دزی بە ڕێگای سەرکەوتن بەسەر دیوار", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "دزی لە کاتی جەنگ", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "ماددەی (298 ی.س) باسی", o: ["تاوانی بەکارهێنانی نوسراوی ساختەکراو دەکات","تاوانی بەرتیل دەکات","تاوانی لێدان دەکات","کوشتنی بەنەنقەست دەکات"], c: 0 },
+  { q: "کوشتن بە بەکارهێنانی ماددەی ژەهراوی", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "بەکارهێنانی کلیی دروستکراو لە تاوانی دزی", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "دزین لە پەرستگاکان", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "لە یاسای سزادانی عیراقیدا کارکردن بە وڵاخێکی سواری یان باری یان گواستنەوە پێکردنی و وڵاخەکە بەهۆی نەخۆشی یان برینداری یان هەر کەموکورتیەکی ترەوە گونجاو نەبێت بۆ کارپێکردن کە توانای ئەو کارەی نەبێ، یاخود کاری پێکردنی", o: ["بە تاوان ئەژماردەکرێت","بەریەستەکە لە بەریەستەکانی سزایە","بەریەستەکە لە بەریەستەکانی بەرپرسیاریەتی تاوانکارییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "کوشتنی باوک لەلایەن کوڕەکەی یان کچەکەی", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 1 },
+  { q: "هەڵە لە کەسایەتی کۆژراو لە تاوانی کوشتنی بەنەنقەست", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 2 },
+  { q: "ماددەی (405 ی.س) باسی تاوانی", o: ["کوشتنی بەهەڵە","دزی","فێلێبازی","کوشتنی بەنەنقەست"], c: 3 },
+  { q: "ئەگەر کەلوپەلی دزاوە مولکی دەوڵەت بێت دەبێت بە", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "ڕاوکردن یان فەوتاندنی ماسی بە ڕێگایەک لە ڕێگاکانی لەناوبردنی بە کۆمەڵ وەک بەکارهێنانی تەقەمەنییەکان یان ماددە کیمیاییەکان یان ئامرازە کارەباییەکان و هەر ڕێگەیەکی تر بێت لە یاسای سزادانی عیراقیدا ئەژماردەکرێت", o: ["بە تاوان","بەریەستەکە لە بەریەستەکانی سزایە","بەریەستەکە لە بەریەستەکانی بەرپرسیاریەتییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "دزین لە فرۆکەخانەکان", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "روودانی دزی لە کاتی شەودا", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "ئەنجامدانی تاوانی ناپاکی لە ڕاسپاردە لە لایەن بەرپرس لە بەڕێوەبردنی دەزگای خێرخوازی لەسەر ئەو ماڵ و سامانەی کە تەسلیمی ئەو کراوە", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "کوشتن بە نیازی پێشوەختە یان کەمینگرتن", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","کاریکەری لە سەر سزا نییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "ماددەکانی (456 تا 458 ی.س) باسی تاوانی", o: ["کوشتنی بەهەڵە","دزی","فێلێبازی","کوشتنی بەنەنقەست"], c: 0 },
+  { q: "بە تاوانی .................... ئەژمارەکرێت ئەگەر لێکۆڵەر بە پێچەوانەی ڕاستی بسەلمێنێت کە تۆمەتبار لە بەردەمیدا دانیناوە بەو تۆمەتەی کە دراوەتە پاڵی", o: ["ساختەکردن","دزی","ناپاکی لە ڕاسپاردە","بەرتیل"], c: 0 },
+  { q: "کوشتن لە بەرامبەر کرێ", o: ["بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایە","بۆاری توندکردنی سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 2 },
+  { q: "ڕوودانی تاوانی کوشتنی بە هەڵە بە پێی ماددەی (411 سزاکان) لە دەرەنجامی هەڵەی گەورەی پیشەیی", o: ["بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایە","بۆاری توندکردنی سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "دامەزراندنی یەکێک لە کوڕەکانی یان خزمەکانی فەرمانبەر بەرامبەر ئەنجامدانی ئەو فەرمانبەرە بە کارێک لە کارەکانی فەرمانبەرێتی یان زیانگەیاندن بە ئەرکەکانی فەرمانبەرێتی بۆ بەرژەوەندنی بەرتیلەر ئەژمارەکرێت بە تاوانی", o: ["تاوانی بردنی مانی دەوڵەت","دزی","ناپاکی لە ڕاسپاردە","بەرتیل"], c: 3 },
+  { q: "بە تاوانی .................... ئەژمار دەکرێت وەرگێڕ هەستیت لە سەر داواکاری کەسێکی دیاریکراو گرێبەستێکی زمانی بێگانە وەرگێڕێت بۆ کوردی یان بە پێچەوانەوە ئەویش بە مەبەستی نیازی خراپ هەندێک لە زانیارییەکانی ناو گرێبەستەکە بگۆڕێت", o: ["بردنی مانی دەوڵەت","ساختەکردن","ناپاکی لە ڕاسپاردە","بەرتیل"], c: 1 },
+  { q: "وەرگرتنی ئەفسەرێکی پۆلیس بڕە پارەیەک بۆ ئەوەی لێکۆڵینەوە بکات و بەڵگەکان کۆبکاتەوە دەربارەی ئەو تاوانەی کە ڕوویداوە ئەژمار دەکرێت بە تاوانی", o: ["بەرتیل","ساختەکردن","ناپاکی لە ڕاسپاردە","بردنی مانی دەوڵەت"], c: 0 },
+  { q: "ئەگەر تاوانی ساختەکردنی دراو ببێتە هۆی دابەزینی نرخی دراوی نیشتمانی یان قەواڵەکانی دەوڵەت ئەژمارەکرێت بە", o: ["بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایە","بۆاری توندکردنی سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 2 },
+  { q: "ئەو کەسەی کە هەوڵ دەدات بۆ لێکێزیک کردنەوەی فەرمانبەر یان ئەو کەسەی خزمەتی گشتی پێسپێردراوە لەگەڵ خاوەن بەرژەوەندی و هاوکار دەبێت بۆ تەمام کردنی ڕێککەوتن لە نێوانیاندا ئەژمارەکرێت بە", o: ["بەرتیلەر","بەرتیلخۆر","نێوانکار لە تاوانی بەرتیل","هیچ یەک لەمانە نییە"], c: 2 },
+  { q: "ئەو فەرمانبەرەی کە بەپێی فەرمانبەرێتییەکەی بە ئەمین دانراوە لە سەر زانیارییەکان ئەگەر هەڵسا بە ئاشکراکردنی ئەو زانیارییانە بۆ خاوەنی بەرژەوەندی لە بەرامبەر دیارییەک کردەوەکەی ئەژمارەکرێت بە تاوانی", o: ["ساختەکردن","دزی","فێلێبازی","بەرتیل"], c: 3 },
+  { q: "بەپێی ماددەی (284 سزاکان) ئەوەی بە نیازی پاک دراوێکی ساختەکراو وەربگرێت و مامەڵەی پێوە بکات دوای ئەوەی بە ڕاستییەکان زانییەوە کردەوەکەی ئەژمارەکرێت بە", o: ["بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایی","تاوان","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 2 },
+  { q: "کەسێک لەگەڵ کەسێکی تر ڕێککەوت لە سەر بەکرێگرتنی خانوویەک و گرێبەستێکی دایە دەستی تاکو ئیمزای بکات و ئەویش ئیمزایکرد دواتر دەرکەوت کە گرێبەستی فرۆشتی ئەو خانووە بووە کردەوەکەی ئەژمارەکرێت بە تاوانی", o: ["فێلێبازی","دزی","ساختەکردن","بەرتیل"], c: 2 },
+  { q: "مەرجە لە تاوانی بردن مانی دەوڵەت تاوانکار", o: ["کەسێکی بێگانە بێت","فەرمانبەر نەبێت","فەرمانبەر بێت یان ئەو کەسەی کە خزمەتی گشتی پێسپێردراو بێت","هیچ یەک لەمانە نییە"], c: 2 },
+  { q: "ئەو پۆلیسەی کە ڕاسپێردراوە بە پاسەوانیکردنی کۆگای کەلوپەلی میری و هەڵبستێت بە بردن هەندێک لەو کەلوپەلانە کردەوەکەی ئەژمارەکرێت بە تاوانی", o: ["بەرتیل","ساختەکردن","ناپاکی لە ڕاسپاردە","بردنی مانی دەوڵەت"], c: 3 },
+  { q: "تۆمارکردنی فەرمانبەر لە تۆمارە حکومییەکاندا ناوی چەند کەسێک کە بوونیان نییە یان بوونیان هەیە بەڵام هەڵنەساون بە ئەنجامدانی هیچ کارێک بۆ حکومەت و کرێی ئەو کەسانە بۆ خۆی وەربگرێت یان دابێت بەو کەسانە لەسەر خەرجی حکومەت کردەوەکەی ئەژمارەکرێت بە تاوانی", o: ["بەرتیل","ساختەکردن","ناپاکی لە ڕاسپاردە","بردنی مانی دەوڵەت"], c: 3 },
+  { q: "ئەنجامدانی تاوانی ساختەکردنی دراو لە لایەن گروپێک کە ژمارەی ئەندامەکانی زیاترە لە سێ کەس ئەژمارەکرێت بە", o: ["بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایە","بۆاری توندکردنی سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 2 },
+  { q: "بازرگانیکردن بە کارەکانی فەرمانبەرێتی یان خزمەتگوزاری ئەژمارەکرێت بە", o: ["تاوانی بەرتیل","بەریەستەکە لە بەریەستەکانی سزایە","بۆاری سوککەرێ سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "بەپێی ماددەی (411 سزاکان) ڕوودانی تاوانی کوشتنی بە هەڵە لە ژێر کاریگەری سەرخۆش یان ماددەی هۆشبەر کە بە ئەنقەست بەکارهێنراوە ئەژمارەکرێت بە", o: ["بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایە","بۆاری توندکردنی سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 2 },
+  { q: "بەپێی ماددەی (414 سزاکان) ئەژمارەکرێت .................... بۆ تاوانی لێدان و بریندارکردن ڕوودانی کردەوە لە لایەن گروپێک پێکهاتوو لە سێ کەس یان زیاتر کە ڕێککەوتوون لەسەر دەستدرێژی", o: ["بۆاری توندکردنی سزایە","بۆاری سوککەرێ سزایە","بەریەستەکە لە بەریەستەکانی سزایە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 0 },
+  { q: "ئەگەر فەرمانبەر یان کەسێکی خزمەتی گشتی بە ڕاستەوخۆ یان بە ناڕاستەوخۆ سوود وەربگرێت لەو کارانە یان پەیماننامانە یان گرێبەستانەی کە دەستێوەردانی هەیە لە ئامادەکردنیان یان حوالەکردنیان یان جێبەجێکردنیان یان سەرپەرشتیکردنیان کردەوەکەی ئەژمارەکرێت بە تاوانی", o: ["بەرتیل","ساختەکردن","بردنی مانی دەوڵەت","ناپاکی لە ڕاسپاردە"], c: 0 },
+  { q: "ئەگەر فەرمانبەر یان کەسێکی خزمەتی گشتی کار بکات یان لە کارکردن ڕابگرێت لە کارەکانی فەرمانبەرێتی بەبێ ڕێککەوتنی پێشوەختە لەگەڵ خاوەن پێداویستی و دواتر داوای پاداشت یان قبوڵی بکات بۆ ئەنجامدانی ئەو کارە یان ڕاگرتنی کردەوەکەی ئەژمارەکرێت بە تاوانی", o: ["بەرتیل","بردنی مانی دەوڵەت","ساختەکردن","ناپاکی لە ڕاسپاردە"], c: 0 },
+  { q: "سزاکانی لاوەکی لە یاسای سزادانی عیراقیدا بریتین لە", o: ["مصادرەکردن","مەحرومکردن لە هەندێک ماف و مزایا و چاودێریکردنی پۆلیس","بڵاوکردنەوەی حوکم","هیچ یەک لەمانە نییە"], c: 1 },
+  { q: "ئەگەر کوشتنی بە ئەنقەست ڕووبدات بەسەر فەرمانبەر یان کەسێکی خزمەتی گشتی لە کاتی ئەنجامدانی فەرمانبەرێتی یان خزمەتگوزارییەکەی یان بەهۆی ئەوەوە ئەوا سزا دەبێت بە", o: ["زیندانی هەمیشەیی یان کاتی","لەسێدارەدان","لەسێدارەدان یان زیندانی هەمیشەیی","هیچ یەک لەمانە نییە"], c: 2 },
+  { q: "ماوەی سزای زیندانی کاتی لە یاسای سزادانی عیراقیدا بریتییە لە", o: ["لە 5 ساڵەوە بۆ 15 ساڵ","لە 5 ساڵەوە بۆ 10 ساڵ","زیاتر لە 5 ساڵ بۆ 15 ساڵ","هیچ یەک لەمانە نییە"], c: 2 },
+  { q: "سزای غەرامە بریتییە لە", o: ["سزایەکی سەرەکی","سزایەکی لاوەکی","سزایەکی تەواوکەر","هیچ یەک لەمانە نییە"], c: 0 },
+  { q: "بەپێی ماددەی (31 ی.س بڕگەی أ) ئەگەر سزای تاوانی تەواو زیندانی هەمیشەیی بێت ئەوا سزای هەوڵدانی تاوان دەبێت بە", o: ["زیندانی هەمیشەیی","لەسێدارەدان","لەسێدارەدان یان زیندانی هەمیشەیی","زیندانی بۆ ماوەیەک کە زیاتر نییە لە 15 ساڵ"], c: 3 },
+  { q: "تاوانەکان لە ڕووی گرنگییەوە دابەش دەبن بۆ", o: ["جینایەت و جنحەکان","جینایەت و سەرپێچییەکان","جینایەت و جنحە و سەرپێچییەکان","هیچ یەک لەمانە نییە"], c: 2 },
+  { q: "ئامانجەکانی سزا بریتین لە", o: ["دەستکەوتنی دادپەروەری و قەدەغەکردنی گشتی","دەستکەوتنی دادپەروەری و قەدەغەکردنی گشتی و قەدەغەکردنی تایبەت","دەستکەوتنی دادپەروەری و قەدەغەکردنی تایبەت","هیچ یەک لەمانە نییە"], c: 1 },
+  { q: "ماوەی سزای زیندانی هەمیشەیی لە یاسای سزادانی عیراقیدا بریتییە لە", o: ["40 ساڵ","20 ساڵ","10 ساڵ","هیچ یەک لەمانە نییە"], c: 1 },
+  { q: "مافی بەرگریکردنی شەرعی لە یاسای سزادانی عیراقیدا ئەژمارەکرێت بە", o: ["هیچ یەک لەمانە نییە","بەریەستەکە لە بەریەستەکانی سزایە","بەریەستەکە لە بەریەستەکانی بەرپرسیاریەتی تاوانکارییە","هۆیەکە لە هۆیەکانی ڕێپێدان"], c: 3 },
+  { q: "سێ جۆری سزا هەیە لە یاسای سزادانی عیراقیدا کە بریتین لە", o: ["سزا سەرەکییەکان و لاوەکییەکان و تەواوکەرەکان","مەحرومکردن لە هەندێک ماف و مزایا و چاودێریکردنی پۆلیس","جینایەت و جنحە و سەرپێچییەکان","هیچ یەک لەمانە نییە"], c: 0 },
+  { q: "سزای لەسێدارەدان بریتییە لە", o: ["سزایەکی سەرەکی","سزایەکی لاوەکی","سزایەکی تەواوکەر","هیچ یەک لەمانە نییە"], c: 0 }
+];
+
+/* ============ منطق البرنامج ============ */
+(function () {
+"use strict";
+
+var CONFIG = { TOTAL_QUESTIONS: 50, TIME_PER_QUESTION: 60, POINTS_PER_QUESTION: 2, PASS_SCORE: 60 };
+
+var TXT = {
+  ar: {
+    officerInfo: "معلومات الضابط الممتحن",
+    rank: "رتبة الضابط", name: "اسم الضابط",
+    department: "الدائرة / مكان الخدمة",
+    start: "ابدأ الامتحان", back: "رجوع",
+    qOf: function(a,b){return "السؤال "+a+" من "+b;},
+    next: "التالي", prev: "السابق",
+    finish: "إنهاء الامتحان",
+    result: "نتيجة الامتحان",
+    passed: "ناجح ✓", failed: "راسب ✗",
+    review: "مراجعة الإجابات", restart: "إعادة الاختبار",
+    confirmFinish: "هل تريد إنهاء الامتحان؟",
+    required: "يرجى ملء جميع الحقول",
+    correct: "الإجابة الصحيحة", yourAns: "إجابتك", noAns: "لم تجب"
+  },
+  ku: {
+    officerInfo: "زانیاری ئەفسەری تاقیکراوە",
+    rank: "پلەی ئەفسەر", name: "ناوی ئەفسەر",
+    department: "بەڕێوەبەرایەتی / شوێنی خزمەت",
+    start: "دەستپێکردنی تاقیکردنەوە", back: "گەڕانەوە",
+    qOf: function(a,b){return "پرسیاری "+a+" لە "+b;},
+    next: "دواتر", prev: "پێشتر",
+    finish: "تەواوکردنی تاقیکردنەوە",
+    result: "ئەنجامی تاقیکردنەوە",
+    passed: "سەرکەوتوو ✓", failed: "شکستخواردو ✗",
+    review: "پێداچوونەوەی وەڵامەکان", restart: "دووبارەکردنەوە",
+    confirmFinish: "دەتەوێت تاقیکردنەوە تەواو بکەیت؟",
+    required: "تکایە هەموو خانەکان پڕ بکەرەوە",
+    correct: "وەڵامی ڕاست", yourAns: "وەڵامی تۆ", noAns: "وەڵام نەدراوە"
+  }
+};
+
+var state = {
+  lang: "ar",
+  officer: { rank: "", name: "", department: "" },
+  questions: [],
+  answers: [],
+  current: 0,
+  timerId: null,
+  timeLeft: 0,
+  transitionId: null,
+  finished: false
+};
+
+var app = document.getElementById("app");
+function t() { return TXT[state.lang]; }
+function isRTL() { return state.lang === "ar"; }
+
+var LOGO_DATA_URI = "data:image/jpeg;base64,/9j/4QAYRXhpZgAASUkqAAgAAAAAAAAAAAAAAP/sABFEdWNreQABAAQAAABkAAD/4QONaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLwA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/PiA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJBZG9iZSBYTVAgQ29yZSA1LjYtYzEzOCA3OS4xNTk4MjQsIDIwMTYvMDkvMTQtMDE6MDk6MDEgICAgICAgICI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6NWU2NjY1YmQtODBhZC0yNjRkLThlNzUtODUzZDQ2ZDk3MzcwIiB4bXBNTTpEb2N1bWVudElEPSJ4bXAuZGlkOjNDODQ3QzNFOTZEMTExRUJBOTJFRUJCQTUxODhCNjBDIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjNDODQ3QzNEOTZEMTExRUJBOTJFRUJCQTUxODhCNjBDIiB4bXBNTTpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIDIwMTcgKFdpbmRvd3MpIj4gPHhtcBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOjExOGYyODg3LTU4OTMtNDc0MC05NjgzLWRhNzlkYmZjZmYzOCIgc3RSZWY6ZG9jdW1lbnRJRD0iYWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOjE0ZTllNzRmLTg0NjItN2E0NC04N2M5LTVkMmQ2YTlkOWRkNSIvPiA8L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";
+function logoHTML() {
+  return '<div class="logo-wrap"><img src="' + LOGO_DATA_URI + '" alt="شعار وزارة الداخلية"></div>';
+}
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+
+function countAnswered() {
+  var count = 0;
+  for (var i = 0; i < state.answers.length; i++) {
+    if (state.answers[i] !== undefined && state.answers[i] !== null) count++;
+  }
+  return count;
+}
+
+function renderLanguage() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isRTL() ? "rtl" : "ltr";
+  clearInterval(state.timerId);
+  clearTimeout(state.transitionId);
+  app.innerHTML = '<div class="card">'
+    + logoHTML()
+    + '<h1>اختبار تجريبي - وزارة الداخلية<br>تاقیکردنەوەی ئەزموونی - وەزارەتی ناوخۆ</h1>'
+    + '<div class="lang-buttons">'
+    + '<button class="btn" id="langAr">العربية</button>'
+    + '<button class="btn" id="langKu">کوردی</button>'
+    + '</div></div>';
+  document.getElementById("langAr").onclick = function () { state.lang = "ar"; renderOfficerForm(); };
+  document.getElementById("langKu").onclick = function () { state.lang = "ku"; renderOfficerForm(); };
+}
+
+function renderOfficerForm() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isRTL() ? "rtl" : "ltr";
+  var o = state.officer;
+  app.innerHTML = '<div class="card">'
+    + logoHTML()
+    + '<h2>' + t().officerInfo + '</h2>'
+    + '<div class="field"><label>' + t().rank + '</label><input id="fRank" value="' + o.rank + '"></div>'
+    + '<div class="field"><label>' + t().name + '</label><input id="fName" value="' + o.name + '"></div>'
+    + '<div class="field"><label>' + t().department + '</label><input id="fDept" value="' + o.department + '"></div>'
+    + '<div class="nav">'
+    + '<button class="btn secondary" id="btnBack">' + t().back + '</button>'
+    + '<button class="btn" id="btnStart">' + t().start + '</button>'
+    + '</div></div>';
+  document.getElementById("btnBack").onclick = renderLanguage;
+  document.getElementById("btnStart").onclick = function () {
+    var rank = document.getElementById("fRank").value.trim();
+    var name = document.getElementById("fName").value.trim();
+    var dept = document.getElementById("fDept").value.trim();
+    if (!rank || !name || !dept) { alert(t().required); return; }
+    state.officer = { rank: rank, name: name, department: dept };
+    startExam();
+  };
+}
+
+function startExam() {
+  clearInterval(state.timerId);
+  clearTimeout(state.transitionId);
+  var pool = state.lang === "ar" ? window.QUESTIONS_AR : window.QUESTIONS_KU;
+  state.questions = shuffle(pool).slice(0, CONFIG.TOTAL_QUESTIONS);
+  state.answers = new Array(state.questions.length).fill(null);
+  state.current = 0;
+  state.timeLeft = CONFIG.TOTAL_QUESTIONS * CONFIG.TIME_PER_QUESTION;
+  state.finished = false;
+  renderExam();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerId);
+  state.timerId = setInterval(function () {
+    if (state.finished) { clearInterval(state.timerId); return; }
+    state.timeLeft--;
+    updateTimerUI();
+    if (state.timeLeft <= 0) {
+      finishExam();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  var el = document.getElementById("timer");
+  if (!el) return;
+  var m = Math.floor(state.timeLeft / 60);
+  var s = state.timeLeft % 60;
+  el.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  if (state.timeLeft <= 60) el.classList.add("warning");
+}
+
+function renderExam() {
+  if (state.finished) return;
+  var q = state.questions[state.current];
+  var pct = ((state.current + 1) / state.questions.length) * 100;
+  var optsHtml = q.o.map(function (opt, i) {
+    var sel = state.answers[state.current] === i ? " selected" : "";
+    return '<div class="option' + sel + '" data-idx="' + i + '">' + opt + '</div>';
+  }).join("");
+
+  app.innerHTML = '<div class="card">'
+    + '<div class="exam-header">'
+    + '<div>' + t().qOf(state.current + 1, state.questions.length) + '</div>'
+    + '<div class="timer" id="timer">--:--</div>'
+    + '</div>'
+    + '<div class="progress"><div style="width:' + pct + '%"></div></div>'
+    + '<div class="question">' + (state.current + 1) + '. ' + q.q + '</div>'
+    + '<div class="options" id="opts">' + optsHtml + '</div>'
+    + '<div class="nav">'
+    + '<button class="btn secondary" id="prev"' + (state.current === 0 ? ' disabled' : '') + '>' + t().prev + '</button>'
+    + '<button class="btn danger" id="finish">' + t().finish + '</button>'
+    + '<button class="btn" id="next"' + (state.current === state.questions.length - 1 ? ' disabled' : '') + '>' + t().next + '</button>'
+    + '</div></div>';
+
+  updateTimerUI();
+
+  var optEls = document.querySelectorAll("#opts .option");
+  optEls.forEach(function (optEl) {
+    optEl.onclick = function () {
+      if (state.finished) return;
+      var idx = Number(optEl.getAttribute("data-idx"));
+      state.answers[state.current] = idx;
+      optEls.forEach(function (el) { el.classList.remove("selected"); });
+      optEl.classList.add("selected");
+
+      if (countAnswered() >= state.questions.length) {
+        finishExam();
+        return;
+      }
+
+      clearTimeout(state.transitionId);
+      if (state.current < state.questions.length - 1) {
+        state.transitionId = setTimeout(function () {
+          if (state.finished) return;
+          state.current++;
+          renderExam();
+        }, 220);
+      }
+    };
+  });
+
+  var prevBtn = document.getElementById("prev");
+  if (prevBtn) prevBtn.onclick = function () {
+    if (state.finished || state.current <= 0) return;
+    clearTimeout(state.transitionId);
+    state.current--;
+    renderExam();
+  };
+
+  var nextBtn = document.getElementById("next");
+  if (nextBtn) nextBtn.onclick = function () {
+    if (state.finished || state.current >= state.questions.length - 1) return;
+    clearTimeout(state.transitionId);
+    state.current++;
+    renderExam();
+  };
+
+  var fb = document.getElementById("finish");
+  if (fb) fb.onclick = function () {
+    if (confirm(t().confirmFinish)) finishExam();
+  };
+}
+
+function finishExam() {
+  if (state.finished) return;
+  state.finished = true;
+  clearInterval(state.timerId);
+  clearTimeout(state.transitionId);
+  renderResult();
+}
+
+function renderResult() {
+  var score = 0;
+  for (var i = 0; i < state.questions.length; i++) {
+    if (state.answers[i] === state.questions[i].c) score += CONFIG.POINTS_PER_QUESTION;
+  }
+  var passed = score >= CONFIG.PASS_SCORE;
+  var details = [];
+  for (var k = 0; k < state.questions.length; k++) {
+    var q = state.questions[k];
+    var ua = state.answers[k];
+    details.push({ question: q.q, options: q.o, correctIndex: q.c, userIndex: ua, correct: ua === q.c });
+  }
+  var totalPoints = state.questions.length * CONFIG.POINTS_PER_QUESTION;
+  var html = '<div class="card">'
+    + '<div class="result-emoji">' + (passed ? '😊' : '😢') + '</div>'
+    + '<h2>' + t().result + '</h2>'
+    + '<div class="result-score">' + score + ' / ' + totalPoints + '</div>'
+    + '<div class="result-status ' + (passed ? 'pass' : 'fail') + '">' + (passed ? t().passed : t().failed) + '</div>'
+    + '<div class="review-list">';
+
+  for (var r = 0; r < details.length; r++) {
+    var item = details[r];
+    var cls = item.correct ? 'correct' : 'wrong';
+    var userText = (item.userIndex !== undefined && item.userIndex !== null)
+      ? item.options[item.userIndex]
+      : t().noAns;
+    html += '<div class="review-item">'
+      + '<div class="q">' + (r + 1) + '. ' + item.question + '</div>'
+      + '<div class="a ' + cls + '">' + t().yourAns + ': ' + userText + '</div>'
+      + '<div class="a correct">' + t().correct + ': ' + item.options[item.correctIndex] + '</div>'
+      + '</div>';
+  }
+
+  html += '</div>'
+    + '<div class="nav">'
+    + '<button class="btn" id="restartExam">' + t().restart + '</button>'
+    + '</div>'
+    + '</div>';
+
+  app.innerHTML = html;
+  var restartBtn = document.getElementById("restartExam");
+  if (restartBtn) {
+    restartBtn.onclick = function () {
+      state.finished = false;
+      state.answers = [];
+      state.current = 0;
+      startExam();
+    };
+  }
+}
+
+renderLanguage();
+})();
+</script>
+</body>
+</html>
